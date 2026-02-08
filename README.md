@@ -1,5 +1,7 @@
 # OpenClaw Models UI
 
+**English** | [中文](./README_CN.md)
+
 🦞 A visual model priority manager for OpenClaw Gateway Dashboard.
 
 ![Models UI Screenshot](./screenshots/models-ui-main.png)
