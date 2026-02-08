@@ -1,0 +1,17 @@
+{
+  "name": "openclaw-models-ui",
+  "version": "1.0.0",
+  "description": "Visual model priority manager for OpenClaw Gateway Dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "install-plugin": "bash install.sh"
+  },
+  "keywords": ["openclaw", "models", "ui", "dashboard", "plugin"],
+  "author": "Your Name",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}

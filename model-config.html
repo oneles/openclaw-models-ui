@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw Models</title>
+    <style>
+        :root {
+            --bg: #f6f8fa;
+            --card-bg: #ffffff;
+            --primary: #da3633;
+            --success: #238636;
+            --text: #1f2328;
+            --text-dim: #636c76;
+            --border: #d0d7de;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: transparent;
+            color: var(--text);
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .container { max-width: 100%; margin: 0; padding: 24px; }
+        
+        .header { margin-bottom: 24px; }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        h1 { color: var(--text); font-size: 2rem; font-weight: 600; margin-bottom: 4px; }
+        .header-desc { color: var(--text-dim); font-size: 0.95rem; }
+
+        .btn-refresh {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 5px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-refresh:hover { background: #f3f4f6; }
+
+        .grid { display: grid; grid-template-columns: 350px 1fr; gap: 24px; }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            height: fit-content;
+            box-shadow: 0 1px 3px rgba(31,35,40,0.08);
+        }
+        
+        .card-title { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 16px; }
+
+        /* 模型列表 */
+        .active-item {
+            display: flex; align-items: center; padding: 12px;
+            background: var(--card-bg); border-radius: 6px; margin-bottom: 10px;
+            font-size: 0.85rem; border: 1px solid var(--border);
+            cursor: move;
+        }
+        .active-item:hover { background: #f6f8fa; }
+        .active-item.primary { border-color: var(--primary); border-width: 1.5px; background: rgba(218, 54, 51, 0.02); }
+        .status-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 12px; flex-shrink: 0; }
+        .status-ready { background: #1a7f37; }
+        .status-warn { background: #9a6700; }
+
+        /* 目录分类 */
+        .catalog-container { height: calc(100vh - 220px); overflow-y: auto; padding-right: 8px; }
+        .provider-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .provider-item {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+            cursor: pointer; transition: 0.15s; text-align: center; font-size: 0.85rem; font-weight: 600;
+            display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--text);
+        }
+        .provider-item:hover { border-color: var(--text-dim); background: #f6f8fa; }
+        .provider-item.selected { border-color: var(--primary); background: #fff8f8; color: var(--primary); }
+        
+        .provider-group { margin-bottom: 32px; }
+        .provider-header { 
+            display: flex; align-items: center; gap: 10px; 
+            padding-bottom: 12px; border-bottom: 1px solid var(--border);
+            margin-bottom: 20px; font-size: 0.9rem; font-weight: bold;
+            color: var(--text);
+        }
+        .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+        .model-card {
+            background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px;
+            cursor: pointer; transition: 0.15s; font-size: 0.85rem; color: var(--text);
+        }
+        .model-card:hover { border-color: var(--primary); background: #fff8f8; }
+        .model-card.added { border-color: #1a7f37; color: #1a7f37; background: #f0fff4; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(31,35,40,0.4); display: none; align-items: center; justify-content: center; z-index: 10000;
+        }
+        .modal { background: #ffffff; border: 1px solid var(--border); border-radius: 12px; width: 440px; padding: 28px; box-shadow: 0 8px 24px rgba(31,35,40,0.15); }
+        .modal-input { width: 100%; background: #ffffff; border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 6px; margin: 16px 0; outline: none; font-size: 0.9rem; }
+        .modal-input:focus { border-color: #0969da; box-shadow: 0 0 0 3px rgba(9,105,218,0.1); }
+        
+        .btn { padding: 6px 16px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; background: #f6f8fa; color: var(--text); }
+        .btn-success { background: var(--primary); color: white; width: 100%; margin-top: 12px; border: none; padding: 10px; }
+        .btn-success:hover { background: #b92a27; }
+
+        .search-box { width: 100%; background: #ffffff; border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 6px; margin-bottom: 24px; font-size: 0.9rem; }
+        .search-box:focus { border-color: #0969da; outline: none; box-shadow: 0 0 0 3px rgba(9,105,218,0.1); }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: #d0d7de; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div class="header-desc">Configure model priority and authentication.</div>
+                <button class="btn-refresh" onclick="init()">Refresh</button>
+            </div>
+            <div id="loader" style="display:none; font-size:0.75rem; color:var(--primary); margin-top:0px; font-weight:bold;">PROCESSING...</div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-title">Priority Order</div>
+                <div id="active-list"></div>
+                <button class="btn btn-success" onclick="savePriority()">Save Configuration</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Model Catalog</div>
+                <input type="text" class="search-box" placeholder="Search models or providers..." oninput="renderCatalog(this.value)">
+                <div class="catalog-container" id="catalog-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="auth-modal" class="modal-overlay">
+        <div class="modal">
+            <div id="modal-title" style="font-weight:bold; color:var(--text)">Configure API Key</div>
+            <input type="password" id="api-key-input" class="modal-input" placeholder="Enter API Key...">
+            <div style="display:flex; justify-content:flex-end; gap:10px;">
+                <button class="btn" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-success" style="width:auto; margin-top:0" id="confirm-auth-btn">Save & Add</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let config = {}, authStatus = {}, catalog = [], activeModels = [];
+        let currentProvider = '', currentModel = '';
+        let selectedProvider = null;
+
+        async function init() {
+            document.getElementById('loader').style.display = 'block';
+            try {
+                const [resStatus, resCatalog] = await Promise.all([
+                    fetch('/api/status', { method: 'POST' }),
+                    fetch('/api/models.list', { method: 'POST' })
+                ]);
+                
+                const data = await resStatus.json();
+                config = data.config;
+                authStatus = data.status;
+
+                const catData = await resCatalog.json();
+                catalog = catData.models;
+
+                const primary = config.agents?.defaults?.model?.primary;
+                const fallbacks = config.agents?.defaults?.model?.fallbacks || [];
+                activeModels = primary ? [primary, ...fallbacks.filter(f => f !== primary)] : fallbacks;
+
+                renderActive();
+                renderCatalog();
+            } catch (e) { console.error(e); }
+            document.getElementById('loader').style.display = 'none';
+        }
+
+        function renderActive() {
+            const container = document.getElementById('active-list');
+            container.innerHTML = activeModels.map((id, i) => {
+                const provider = id.split('/')[0];
+                const isReady = checkAuth(provider);
+                return `
+                    <div class="active-item ${i === 0 ? 'primary' : ''}" 
+                         draggable="true" 
+                         ondragstart="handleDragStart(event, ${i})"
+                         ondragover="handleDragOver(event)"
+                         ondrop="handleDrop(event, ${i})"
+                         ondragend="handleDragEnd(event)">
+                        <div style="color:var(--text-dim); margin-right:10px; font-size:0.8rem; cursor:grab">⋮⋮</div>
+                        <div class="status-dot ${isReady ? 'status-ready' : 'status-warn'}"></div>
+                        <div style="flex:1; overflow:hidden; text-overflow:ellipsis;" title="${id}">${id}</div>
+                        <div style="cursor:pointer; padding: 0 5px; opacity:0.5;" onclick="removeModel(${i})">✕</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        let dragStartIndex = null;
+        function handleDragStart(e, index) {
+            dragStartIndex = index;
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        function handleDragOver(e) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }
+        function handleDrop(e, index) {
+            e.preventDefault();
+            if (dragStartIndex === null || dragStartIndex === index) return;
+            const item = activeModels.splice(dragStartIndex, 1)[0];
+            activeModels.splice(index, 0, item);
+            renderActive();
+        }
+        function handleDragEnd(e) {
+            e.currentTarget.classList.remove('dragging');
+            dragStartIndex = null;
+        }
+
+        function renderCatalog(filter = '') {
+            const container = document.getElementById('catalog-list');
+            const groups = {};
+            catalog.forEach(m => {
+                const p = m.key.split('/')[0];
+                if (!groups[p]) groups[p] = [];
+                if (m.key.toLowerCase().includes(filter.toLowerCase())) groups[p].push(m);
+            });
+
+            const providerKeys = Object.keys(groups).sort();
+            
+            let html = `<div class="provider-list">`;
+            providerKeys.forEach(p => {
+                const isReady = checkAuth(p);
+                const isSelected = selectedProvider === p;
+                html += `
+                    <div class="provider-item ${isSelected ? 'selected' : ''}" onclick="selectProvider('${p}')">
+                        <span class="status-dot ${isReady ? 'status-ready' : 'status-warn'}"></span>
+                        ${p.toUpperCase()}
+                    </div>
+                `;
+            });
+            html += `</div>`;
+
+            if (filter) {
+                providerKeys.forEach(p => {
+                    if (groups[p].length === 0) return;
+                    html += renderProviderGroup(p, groups[p]);
+                });
+            } else if (selectedProvider && groups[selectedProvider]) {
+                html += renderProviderGroup(selectedProvider, groups[selectedProvider]);
+            } else {
+                html += `<div style="text-align:center; color:var(--text-dim); padding:60px; font-size:0.95rem;">Select a provider or use search to browse models</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function renderProviderGroup(p, models) {
+            const isReady = checkAuth(p);
+            return `
+                <div class="provider-group">
+                    <div class="provider-header">
+                        <span>${p.toUpperCase()} (${models.length})</span>
+                        <span class="status-dot ${isReady ? 'status-ready' : 'status-warn'}"></span>
+                    </div>
+                    <div class="model-grid">
+                        ${models.map(m => `
+                            <div class="model-card ${activeModels.includes(m.key) ? 'added' : ''}" onclick="handleClick('${m.key}','${p}',${isReady})">
+                                ${m.key.split('/').slice(1).join('/')}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectProvider(p) {
+            selectedProvider = (selectedProvider === p) ? null : p;
+            renderCatalog(document.querySelector('.search-box').value);
+        }
+
+        function checkAuth(p) {
+            const provider = authStatus.auth.providers.find(x => x.provider === p);
+            return provider && (provider.profiles.count > 0 || provider.modelsJson?.value);
+        }
+
+        function handleClick(m, p, ready) {
+            currentModel = m; currentProvider = p;
+            if (ready) { addModel(m); }
+            else if (p === 'google-antigravity') {
+                if (confirm('Redirect to web auth?')) window.open('http://127.0.0.1:18789/auth/google-antigravity/login', '_blank');
+            } else {
+                document.getElementById('modal-title').innerText = `Configure API Key for ${p}`;
+                document.getElementById('auth-modal').style.display = 'flex';
+            }
+        }
+
+        document.getElementById('confirm-auth-btn').onclick = async () => {
+            const key = document.getElementById('api-key-input').value;
+            if (!key) return;
+            try {
+                await fetch('/api/auth.set', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ provider: currentProvider, apiKey: key })
+                });
+                closeModal(); await init(); addModel(currentModel);
+            } catch (e) { alert('Failed'); }
+        };
+
+        function addModel(id) { if (!activeModels.includes(id)) { activeModels.push(id); renderActive(); renderCatalog(); } }
+        function removeModel(i) { activeModels.splice(i, 1); renderActive(); renderCatalog(); }
+        async function savePriority() {
+            try {
+                await fetch('/api/config.patch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ patch: { agents: { defaults: { model: { primary: activeModels[0], fallbacks: activeModels.slice(1) } } } } })
+                });
+                alert('Saved');
+            } catch (e) { alert('Save Failed'); }
+        }
+        function closeModal() { document.getElementById('auth-modal').style.display = 'none'; }
+        init();
+    </script>
+</body>
+</html>
