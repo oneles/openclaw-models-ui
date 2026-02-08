@@ -2,7 +2,9 @@
 
 🦞 A visual model priority manager for OpenClaw Gateway Dashboard.
 
-![Models UI Screenshot](https://via.placeholder.com/800x400?text=Models+UI+Screenshot)
+![Models UI Screenshot](./screenshots/models-ui-main.png)
+
+> **Drag-and-drop model priority management with native OpenClaw Dashboard integration**
 
 ## Features
 
@@ -145,6 +147,17 @@ PRs welcome! Please:
 ## License
 
 MIT
+
+## Screenshots
+
+### Main Interface
+![Models Management Interface](./screenshots/models-ui-main.png)
+
+The interface shows:
+- **Left Panel**: Drag-and-drop priority ordering (primary model at top)
+- **Right Panel**: Provider selection and model catalog
+- **Status Indicators**: Green = authenticated, Orange = needs API key
+- **Native Styling**: Matches OpenClaw Dashboard design language
 
 ## Credits
 
